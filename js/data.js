@@ -5,7 +5,7 @@
 
 const RFH_CATEGORIES = [
   { id: "men", name: "Men", icon: "👔", blurb: "Shirts, tees & blazers" },
-  { id: "women", name: "Women", icon: "👗", blurb: "Dresses, tops & sarees" },
+  { id: "women", name: "Other", icon: "", blurb: "Dresses, tops & sarees" },
   { id: "kids", name: "Kids", icon: "🧸", blurb: "Playful everyday wear" },
   { id: "ethnic", name: "Ethnic Wear", icon: "🪭", blurb: "Kurtas, sherwanis & more" },
   { id: "footwear", name: "Footwear", icon: "👞", blurb: "Shoes, heels & sneakers" },
@@ -196,7 +196,7 @@ const RFH_PRODUCTS = [
 
 const RFH_SEED_USERS = [
   {
-    id: "admin1", name: "Royal Admin", email: "admin@royalfashionhub.com", password: "admin123",
+    id: "admin1", name: "Royal Admin", email: "GV@royalfashionhub.com", password: "GV123",
     role: "admin", phone: "9999900001"
   },
   {
@@ -219,6 +219,6 @@ const RFH_SHOP_INFO = {
   tagline: "Wear the Crown of Style",
   location: "Diyodar, Gujarat 385330, India",
   phone: "+91 97258 27254",
-  email: "hello@royalfashionhub.com",
+  email: "GV@royalfashionhub.com",
   hours: "Mon–Sun, 10:00 AM – 9:00 PM"
 };
