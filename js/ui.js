@@ -117,7 +117,7 @@ function renderFooter(){
         </ul></div>
         <div><h4>Visit Us</h4>
           <p>📍 Diyodar, Gujarat 385330, India</p>
-          <p>📞 +91 97258 27254</p>
+          <p>📞 +91 91067 50769</p>
           <p>✉️ GV@royalfashionhub.com</p>
           <p>🕒 Mon–Sun, 10:00 AM – 9:00 PM</p>
         </div>
