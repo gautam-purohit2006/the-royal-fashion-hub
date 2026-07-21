@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="cart">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:36px">
+  <div class="container" style="max-width:900px">
+    <div class="section-head reveal"><div><span class="eyebrow">Secure Checkout</span><h2>Checkout</h2></div></div>
+
+    <div class="step-tabs reveal">
+      <div class="step active" id="tab1">1. Delivery</div>
+      <div class="step" id="tab2">2. Payment</div>
+      <div class="step" id="tab3">3. Confirmation</div>
+    </div>
+
+    <div id="checkoutRoot" class="panel reveal"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+let stage = 1;
+let address = {};
+let payMethod = "card";
+let placedOrder = null;
+
+function pageInit(){
+  const u = requireAuth();
+  if (!u) return;
+  if (!RFH.Cart.get(u.id).length){ location.href = "cart.html"; return; }
+  const saved = (u.addresses && u.addresses[0]) || {};
+  address = { name: u.name, phone: u.phone||"", line: saved.line||"", city: saved.city||"Diyodar", state: saved.state||"Gujarat", pin: saved.pin||"385330" };
+  renderStage();
+}
+
+function setStage(n){ stage = n; document.querySelectorAll(".step-tabs .step").forEach((el,i)=>{ el.classList.toggle("active", i+1===n); el.classList.toggle("done", i+1<n); }); renderStage(); }
+
+function renderStage(){
+  const root = document.getElementById("checkoutRoot");
+  if (stage === 1) root.innerHTML = deliveryForm();
+  else if (stage === 2) root.innerHTML = paymentForm();
+  else root.innerHTML = confirmationView();
+  bindStage();
+}
+
+function deliveryForm(){
+  return `
+    <h3>Delivery Details</h3>
+    <div class="field"><label>Full Name</label><input id="fName" value="${address.name||''}"></div>
+    <div class="field-row">
+      <div class="field"><label>Phone Number</label><input id="fPhone" value="${address.phone||''}" placeholder="10-digit mobile"></div>
+      <div class="field"><label>Pincode</label><input id="fPin" value="${address.pin||''}" placeholder="385330"></div>
+    </div>
+    <div class="field"><label>Address</label><input id="fLine" value="${address.line||''}" placeholder="House no., street, area"></div>
+    <div class="field-row">
+      <div class="field"><label>City</label><input id="fCity" value="${address.city||''}"></div>
+      <div class="field"><label>State</label><input id="fState" value="${address.state||''}"></div>
+    </div>
+    <p class="muted">🚚 Estimated delivery: 3–5 business days to Diyodar & nearby areas.</p>
+    <button class="btn btn-primary" id="toPayment">Continue to Payment →</button>`;
+}
+
+function paymentForm(){
+  return `
+    <h3>Payment Method</h3>
+    <div class="pay-methods">
+      <div class="pay-method ${payMethod==='card'?'active':''}" data-pay="card"><div class="ic">💳</div><b>Card</b></div>
+      <div class="pay-method ${payMethod==='upi'?'active':''}" data-pay="upi"><div class="ic">📱</div><b>UPI</b></div>
+      <div class="pay-method ${payMethod==='cod'?'active':''}" data-pay="cod"><div class="ic">💵</div><b>Cash on Delivery</b></div>
+    </div>
+    <div id="payFields"></div>
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <button class="btn btn-outline" id="backToDelivery">← Back</button>
+      <button class="btn btn-primary" id="placeOrderBtn">Place Order — ${fmt(cartTotal())}</button>
+    </div>`;
+}
+
+function payFieldsHtml(){
+  if (payMethod === "card") return `
+    <div class="field"><label>Card Number</label><input id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+    <div class="field-row">
+      <div class="field"><label>Expiry</label><input id="cardExp" placeholder="MM/YY" maxlength="5"></div>
+      <div class="field"><label>CVV</label><input id="cardCvv" placeholder="123" maxlength="3"></div>
+    </div>
+    <p class="muted">This is a demo gateway — no real payment is processed. Any values work.</p>`;
+  if (payMethod === "upi") return `
+    <div class="field"><label>UPI ID</label><input id="upiId" placeholder="yourname@upi"></div>
+    <p class="muted">This is a demo gateway — no real payment is processed. Any UPI ID works.</p>`;
+  return `<p class="muted">💵 Pay in cash when your order arrives at your doorstep. A ₹0 convenience fee applies.</p>`;
+}
+
+function confirmationView(){
+  if (!placedOrder) return "";
+  const steps = ["Placed","Packed","Shipped","Out for Delivery","Delivered"];
+  return `
+    <div class="center">
+      <div class="success-seal">✓</div>
+      <h2>Order Confirmed!</h2>
+      <p>Your order <b>#${placedOrder.id}</b> has been placed successfully.</p>
+    </div>
+    <div class="order-track">
+      ${steps.map((s,i)=>`<div class="otstep ${i===0?'done':''}"><div class="dot">${i===0?'✓':i+1}</div><span>${s}</span></div>`).join("")}
+    </div>
+    <div class="panel" style="margin-top:24px">
+      <div class="flex-between"><span class="muted">Delivering to</span><b>${placedOrder.address.line}, ${placedOrder.address.city} - ${placedOrder.address.pin}</b></div>
+      <div class="flex-between" style="margin-top:10px"><span class="muted">Payment method</span><b>${placedOrder.paymentMethod.toUpperCase()}</b></div>
+      <div class="flex-between" style="margin-top:10px"><span class="muted">Total paid</span><b>${fmt(placedOrder.total)}</b></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:22px">
+      <a href="profile.html" class="btn btn-primary">Track My Orders</a>
+      <a href="shop.html" class="btn btn-outline">Continue Shopping</a>
+    </div>`;
+}
+
+function cartTotal(){
+  const u = currentUser();
+  const items = RFH.Cart.get(u.id);
+  const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+  return subtotal + (subtotal >= 1999 ? 0 : 99);
+}
+
+function bindStage(){
+  if (stage === 1){
+    document.getElementById("toPayment").addEventListener("click", () => {
+      address = {
+        name: document.getElementById("fName").value.trim(),
+        phone: document.getElementById("fPhone").value.trim(),
+        pin: document.getElementById("fPin").value.trim(),
+        line: document.getElementById("fLine").value.trim(),
+        city: document.getElementById("fCity").value.trim(),
+        state: document.getElementById("fState").value.trim()
+      };
+      if (!address.name || !address.line || !/^\d{6}$/.test(address.pin) || !/^\d{10}$/.test(address.phone)){
+        toast("Please fill all delivery fields correctly.", "err"); return;
+      }
+      setStage(2);
+    });
+  } else if (stage === 2){
+    document.getElementById("payFields").innerHTML = payFieldsHtml();
+    document.querySelectorAll("[data-pay]").forEach(el => el.addEventListener("click", () => { payMethod = el.dataset.pay; renderStage(); }));
+    document.getElementById("backToDelivery").addEventListener("click", () => setStage(1));
+    document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
+  }
+}
+
+function placeOrder(){
+  const btn = document.getElementById("placeOrderBtn");
+  btn.disabled = true; btn.textContent = "Processing payment…";
+  setTimeout(() => {
+    const u = currentUser();
+    const items = RFH.Cart.get(u.id);
+    const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+    const delivery = subtotal >= 1999 ? 0 : 99;
+    placedOrder = RFH.Orders.create({
+      userId: u.id,
+      items: items.map(i => ({ ...i })),
+      subtotal, delivery, total: subtotal+delivery,
+      address, paymentMethod: payMethod, paymentStatus: payMethod==='cod' ? 'Pending' : 'Paid'
+    });
+    RFH.Cart.clear(u.id);
+    renderHeader("cart");
+    setStage(3);
+  }, 1400);
+}
+</script>
+</body>
+</html>

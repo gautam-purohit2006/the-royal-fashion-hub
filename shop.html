@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All Clothing — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="shop">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:40px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Full Collection</span><h2>Shop All Clothing</h2></div>
+    </div>
+
+    <div class="filter-bar reveal">
+      <button class="chip active" data-cat="all">All</button>
+      <button class="chip" data-cat="men">Men</button>
+      <button class="chip" data-cat="women">Women</button>
+      <button class="chip" data-cat="kids">Kids</button>
+      <button class="chip" data-cat="ethnic">Ethnic Wear</button>
+      <button class="chip" data-cat="footwear">Footwear</button>
+      <button class="chip" data-cat="accessories">Accessories</button>
+      <div class="search-box">
+        <span>🔍</span><input type="text" id="searchInput" placeholder="Search clothing...">
+      </div>
+      <select class="sort-select" id="sortSelect">
+        <option value="popular">Most Popular</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+
+    <div class="product-grid reveal" id="shopGrid"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+let activeCat = "all";
+let searchTerm = "";
+let sortMode = "popular";
+
+function pageInit(){
+  const params = new URLSearchParams(location.search);
+  if (params.get("cat")) activeCat = params.get("cat");
+  document.querySelectorAll(".chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.cat === activeCat);
+    c.addEventListener("click", () => {
+      activeCat = c.dataset.cat;
+      document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active");
+      renderGrid();
+    });
+  });
+  document.getElementById("searchInput").addEventListener("input", (e) => { searchTerm = e.target.value.toLowerCase(); renderGrid(); });
+  document.getElementById("sortSelect").addEventListener("change", (e) => { sortMode = e.target.value; renderGrid(); });
+  renderGrid();
+}
+
+function renderGrid(){
+  const u = currentUser();
+  let list = RFH.Products.all();
+  if (activeCat !== "all") list = list.filter(p => p.category === activeCat);
+  if (searchTerm) list = list.filter(p => p.name.toLowerCase().includes(searchTerm) || p.category.includes(searchTerm));
+
+  if (sortMode === "low") list = [...list].sort((a,b)=>a.price-b.price);
+  else if (sortMode === "high") list = [...list].sort((a,b)=>b.price-a.price);
+  else if (sortMode === "rating") list = [...list].sort((a,b)=>b.rating-a.rating);
+  else list = [...list].sort((a,b)=>b.reviews-a.reviews);
+
+  const grid = document.getElementById("shopGrid");
+  if (!list.length){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big">🧵</div><h3>No pieces found</h3><p>Try a different category or search term.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => productCard(p, u)).join("");
+  bindProductCards();
+  initScrollReveal();
+}
+
+function productCard(p, u){
+  const disc = Math.round((1 - p.price/p.mrp)*100);
+  const fav = u && RFH.Favorites.has(u.id, p.id);
+  return `
+  <div class="pcard reveal in" data-id="${p.id}">
+    <div class="pimg-wrap">
+      <a href="product.html?id=${p.id}"><img src="${p.images[0]}" alt="${p.name}" onerror="imgFallback(this,'${p.name.replace(/'/g,"")}')"></a>
+      ${disc>0?`<span class="discount-tag">${disc}% OFF</span>`:""}
+      <button class="fav-btn ${fav?'active':''}" data-fav="${p.id}">${fav?'♥':'♡'}</button>
+    </div>
+    <div class="pinfo">
+      <span class="pcat">${p.category}</span>
+      <a href="product.html?id=${p.id}"><h4>${p.name}</h4></a>
+      <div class="prating">${ratingStars(p.rating)} <span class="muted">(${p.reviews})</span></div>
+      <div class="pprice"><b>${fmt(p.price)}</b>${p.mrp>p.price?`<s>${fmt(p.mrp)}</s>`:""}</div>
+      <button class="btn btn-dark btn-sm" data-addcart="${p.id}">Add to Cart</button>
+    </div>
+  </div>`;
+}
+
+function bindProductCards(){
+  document.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const u = currentUser();
+    if (!u){ toast("Please login to save favorites.", "err"); return; }
+    RFH.Favorites.toggle(u.id, btn.dataset.fav);
+    btn.classList.toggle("active");
+    btn.textContent = btn.classList.contains("active") ? "♥" : "♡";
+    renderHeader(document.body.dataset.page);
+  }));
+  document.querySelectorAll("[data-addcart]").forEach(btn => btn.addEventListener("click", () => {
+    const u = currentUser();
+    if (!u){ toast("Please login to add items to your cart.", "err"); return; }
+    const p = RFH.Products.byId(btn.dataset.addcart);
+    RFH.Cart.add(u.id, { productId: p.id, name: p.name, price: p.price, image: p.images[0], size: p.sizes[0]||"Free Size", color: p.colors[0]||"Default", qty: 1, ownerId: p.ownerId });
+    toast(`${p.name} added to cart.`);
+    renderHeader(document.body.dataset.page);
+  }));
+}
+</script>
+</body>
+</html>

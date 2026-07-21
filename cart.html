@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Cart — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="cart">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Review Your Order</span><h2>My Cart</h2></div></div>
+    <div id="cartRoot"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function pageInit(){
+  const u = requireAuth();
+  if (!u) return;
+  render();
+}
+
+function render(){
+  const u = currentUser();
+  const items = RFH.Cart.get(u.id);
+  const root = document.getElementById("cartRoot");
+
+  if (!items.length){
+    root.innerHTML = `<div class="empty-state"><div class="big">🛍️</div><h3>Your cart is empty</h3><p>Discover pieces you'll love in our full collection.</p><a href="shop.html" class="btn btn-primary">Start Shopping</a></div>`;
+    return;
+  }
+
+  const subtotal = items.reduce((s,i)=>s + i.price*i.qty, 0);
+  const delivery = subtotal >= 1999 ? 0 : 99;
+  const total = subtotal + delivery;
+
+  root.innerHTML = `
+    <div class="cart-layout">
+      <div class="panel">
+        ${items.map((i,idx) => `
+          <div class="cart-item">
+            <img src="${i.image}" onerror="imgFallback(this,'${i.name.replace(/'/g,"")}')">
+            <div>
+              <h4>${i.name}</h4>
+              <div class="meta">Size: ${i.size} · Color: ${i.color}</div>
+              <div class="qty-control">
+                <button data-dec="${idx}">−</button><span>${i.qty}</span><button data-inc="${idx}">+</button>
+              </div>
+              <a class="remove-link" data-remove="${idx}">Remove</a>
+            </div>
+            <div style="text-align:right"><b>${fmt(i.price*i.qty)}</b></div>
+          </div>`).join("")}
+      </div>
+      <div class="summary-card">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>${delivery===0?'FREE':fmt(delivery)}</span></div>
+        <div class="promo-row"><input type="text" placeholder="Promo code"><button class="btn btn-outline btn-sm">Apply</button></div>
+        <div class="summary-row total"><span>Total</span><span>${fmt(total)}</span></div>
+        <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:16px">Proceed to Checkout →</a>
+        <a href="shop.html" class="btn btn-ghost btn-block">Continue Shopping</a>
+      </div>
+    </div>`;
+
+  root.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => { RFH.Cart.updateQty(u.id, +b.dataset.inc, items[+b.dataset.inc].qty+1); renderHeader("cart"); render(); }));
+  root.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => { RFH.Cart.updateQty(u.id, +b.dataset.dec, items[+b.dataset.dec].qty-1); renderHeader("cart"); render(); }));
+  root.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { RFH.Cart.removeAt(u.id, +b.dataset.remove); renderHeader("cart"); toast("Item removed from cart."); render(); }));
+}
+</script>
+</body>
+</html>

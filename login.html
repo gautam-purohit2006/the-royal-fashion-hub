@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="auth-wrap">
+  <div class="auth-card reveal in">
+    <img class="seal-top" src="assets/logo.svg" alt="Royal Fashion Hub crest">
+    <h2>Welcome Back</h2>
+    <p class="sub">Sign in to continue your royal shopping experience.</p>
+    <form id="loginForm">
+      <div class="field"><label>Email Address</label><input type="email" id="email" required placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="password" required placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+    </form>
+    <p class="center muted" style="margin-top:18px">New here? <a href="register.html" style="color:var(--gold);font-weight:600">Create an account</a></p>
+    <div class="demo-box">
+      <b>Demo accounts</b> — try any module instantly:<br>
+      👑 Admin: admin@royalfashionhub.com / admin123<br>
+      🏬 Shop Owner: owner@royalfashionhub.com / owner123<br>
+      🧍 Customer: customer@demo.com / customer123
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function pageInit(){
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    try{
+      const user = RFH.Session.login(document.getElementById("email").value.trim(), document.getElementById("password").value);
+      toast(`Welcome, ${user.name}!`);
+      const next = new URLSearchParams(location.search).get("next");
+      setTimeout(() => {
+        if (user.role === "admin") location.href = "admin.html";
+        else if (user.role === "owner") location.href = "owner.html";
+        else location.href = next || "index.html";
+      }, 500);
+    }catch(err){ toast(err.message, "err"); }
+  });
+}
+</script>
+</body>
+</html>

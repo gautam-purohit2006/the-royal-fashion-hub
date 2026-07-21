@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Your Account</span><h2 id="hello">My Profile</h2></div>
+      <button class="btn btn-outline btn-sm" id="logoutBtn">Log Out</button>
+    </div>
+
+    <div class="tab-row reveal">
+      <button class="active" data-tab="orders">My Orders</button>
+      <button data-tab="details">Account Details</button>
+      <button data-tab="addresses">Addresses</button>
+    </div>
+
+    <div id="ordersTab"></div>
+    <div id="detailsTab" style="display:none"></div>
+    <div id="addressesTab" style="display:none"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function pageInit(){
+  const u = requireAuth();
+  if (!u) return;
+  document.getElementById("hello").textContent = `Welcome, ${u.name.split(" ")[0]}`;
+  document.getElementById("logoutBtn").addEventListener("click", () => { RFH.Session.logout(); location.href = "index.html"; });
+  document.querySelectorAll(".tab-row button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tab-row button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    ["orders","details","addresses"].forEach(t => document.getElementById(t+"Tab").style.display = t===b.dataset.tab?"block":"none");
+  }));
+  renderOrders(u); renderDetails(u); renderAddresses(u);
+}
+
+function renderOrders(u){
+  const orders = RFH.Orders.byUser(u.id);
+  const root = document.getElementById("ordersTab");
+  if (!orders.length){ root.innerHTML = `<div class="empty-state"><div class="big">📦</div><h3>No orders yet</h3><p>Your placed orders will appear here.</p><a href="shop.html" class="btn btn-primary">Start Shopping</a></div>`; return; }
+  const steps = ["Placed","Packed","Shipped","Out for Delivery","Delivered"];
+  root.innerHTML = orders.map(o => {
+    const idx = o.status === "Cancelled" ? -1 : steps.indexOf(o.status);
+    return `
+    <div class="panel">
+      <div class="panel-head">
+        <div><b>#${o.id}</b> <span class="muted">· ${new Date(o.createdAt).toLocaleDateString("en-IN",{day:'numeric',month:'short',year:'numeric'})}</span></div>
+        <span class="status-pill status-${o.status.replace(/\s/g,'-')}">${o.status}</span>
+      </div>
+      ${o.items.map(i => `<div class="cart-item"><img src="${i.image}" onerror="imgFallback(this,'')"><div><h4>${i.name}</h4><div class="meta">Size: ${i.size} · Qty: ${i.qty}</div></div><b>${fmt(i.price*i.qty)}</b></div>`).join("")}
+      ${o.status !== "Cancelled" ? `
+      <div class="order-track">
+        ${steps.map((s,i)=>`<div class="otstep ${i<=idx?'done':''}"><div class="dot">${i<=idx?'✓':i+1}</div><span>${s}</span></div>`).join("")}
+      </div>` : `<p class="muted">This order was cancelled.</p>`}
+      <div class="flex-between" style="margin-top:14px">
+        <span class="muted">Delivering to ${o.address.city} - ${o.address.pin}</span>
+        <b>Total: ${fmt(o.total)}</b>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderDetails(u){
+  document.getElementById("detailsTab").innerHTML = `
+    <div class="panel" style="max-width:520px">
+      <div class="field"><label>Full Name</label><input id="dName" value="${u.name}"></div>
+      <div class="field"><label>Email</label><input value="${u.email}" disabled></div>
+      <div class="field"><label>Phone</label><input id="dPhone" value="${u.phone||''}"></div>
+      <button class="btn btn-primary" id="saveDetails">Save Changes</button>
+    </div>`;
+  document.getElementById("saveDetails").addEventListener("click", () => {
+    RFH.Users.update(u.id, { name: document.getElementById("dName").value.trim(), phone: document.getElementById("dPhone").value.trim() });
+    toast("Profile updated.");
+    renderHeader("profile");
+  });
+}
+
+function renderAddresses(u){
+  const addr = (u.addresses && u.addresses[0]) || {};
+  document.getElementById("addressesTab").innerHTML = `
+    <div class="panel" style="max-width:520px">
+      <div class="field"><label>Address Line</label><input id="aLine" value="${addr.line||''}" placeholder="House no., street, area"></div>
+      <div class="field-row">
+        <div class="field"><label>City</label><input id="aCity" value="${addr.city||'Diyodar'}"></div>
+        <div class="field"><label>Pincode</label><input id="aPin" value="${addr.pin||'385330'}"></div>
+      </div>
+      <div class="field"><label>State</label><input id="aState" value="${addr.state||'Gujarat'}"></div>
+      <button class="btn btn-primary" id="saveAddr">Save Address</button>
+    </div>`;
+  document.getElementById("saveAddr").addEventListener("click", () => {
+    const a = { label:"Home", line: document.getElementById("aLine").value.trim(), city: document.getElementById("aCity").value.trim(), state: document.getElementById("aState").value.trim(), pin: document.getElementById("aPin").value.trim() };
+    RFH.Users.update(u.id, { addresses: [a] });
+    toast("Address saved.");
+  });
+}
+</script>
+</body>
+</html>

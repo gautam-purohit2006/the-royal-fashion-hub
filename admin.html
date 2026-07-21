@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="badge-role">Admin Module</span><h2>Store Control Center</h2></div>
+    </div>
+
+    <div class="stat-grid reveal" id="statGrid"></div>
+
+    <div class="tab-row reveal">
+      <button class="active" data-tab="orders">All Orders</button>
+      <button data-tab="products">All Products</button>
+      <button data-tab="users">Users & Shop Owners</button>
+      <button data-tab="messages">Contact Messages</button>
+    </div>
+
+    <div id="ordersTab"></div>
+    <div id="productsTab" style="display:none"></div>
+    <div id="usersTab" style="display:none"></div>
+    <div id="messagesTab" style="display:none"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

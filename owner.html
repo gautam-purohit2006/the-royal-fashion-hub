@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop Owner Dashboard — The Royal Fashion Hub</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="owner">
+
+<header id="site-header" class="site-header"></header>
+
+<main class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="badge-role">Shop Owner Module</span><h2 id="ownerHello">My Shop</h2></div>
+    </div>
+
+    <div class="stat-grid reveal" id="ownerStatGrid"></div>
+
+    <div class="tab-row reveal">
+      <button class="active" data-tab="products">My Products</button>
+      <button data-tab="orders">Orders for My Products</button>
+    </div>
+
+    <div id="productsTab"></div>
+    <div id="ordersTab" style="display:none"></div>
+  </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/owner.js"></script>
+</body>
+</html>

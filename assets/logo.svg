@@ -1,0 +1,26 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3D57E"/>
+      <stop offset="45%" stop-color="#C9A227"/>
+      <stop offset="100%" stop-color="#8A6A14"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9C7A1E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="url(#ringGrad)" stroke-width="2"/>
+  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="1" opacity="0.6"/>
+  <!-- crown -->
+  <path d="M38 46 L45 34 L52 44 L60 30 L68 44 L75 34 L82 46 L79 54 L41 54 Z"
+        fill="url(#goldGrad)" stroke="#7A5D12" stroke-width="0.6"/>
+  <circle cx="45" cy="34" r="2.4" fill="url(#goldGrad)"/>
+  <circle cx="60" cy="30" r="2.8" fill="url(#goldGrad)"/>
+  <circle cx="75" cy="34" r="2.4" fill="url(#goldGrad)"/>
+  <rect x="41" y="54" width="38" height="5" rx="1.5" fill="url(#goldGrad)"/>
+  <!-- monogram -->
+  <text x="60" y="90" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif"
+        font-size="34" font-weight="600" fill="url(#goldGrad)">RFH</text>
+  <path d="M30 68 Q60 62 90 68" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.8"/>
+</svg>
